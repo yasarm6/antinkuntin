@@ -335,6 +335,7 @@
     const arc = (2 * Math.PI) / numSegments;
     let currentAngle = 0;
     let isSpinning = false;
+    let spinCount = 0;
 
     function drawWheel() {
       const radius = canvas.width / 2;
@@ -384,6 +385,10 @@
       setTimeout(() => {
         isSpinning = false;
         spinBtn.disabled = false;
+        spinCount++;
+        if (window.AntinDB && window.AntinDB.saveAccountScore) {
+          window.AntinDB.saveAccountScore('memleket-carki', spinCount);
+        }
 
         // İbre üstte (-90 derece veya 270 derece)
         // Dönüş açısını mod 360'a göre hesapla
@@ -405,6 +410,16 @@
 
     spinBtn.addEventListener('click', spin);
     centerPin.addEventListener('click', spin);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../supabaseClient.js"></script>
+  <script>
+    if (window.AntinDB && window.AntinDB.mountGameScoreBar) {
+      window.AntinDB.mountGameScoreBar({
+        gameId: 'memleket-carki',
+        getScore: () => spinCount
+      });
+    }
   </script>
 </body>
 </html>

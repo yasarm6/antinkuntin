@@ -361,9 +361,14 @@
     const saveScoreFeedback = document.getElementById('saveScoreFeedback');
     const leaderboardList = document.getElementById('leaderboardList');
 
-    // Kayıtlı oyuncu adını hatırla
-    const savedName = localStorage.getItem('antinkuntin_player_name');
+    // Kayıtlı oyuncu adını veya giriş yapmış hesabı hatırla
+    const activeAcc = window.AntinDB ? window.AntinDB.getActiveUser() : null;
+    const savedName = (activeAcc && (activeAcc.username || activeAcc.email?.split('@')[0])) || localStorage.getItem('antinkuntin_player_name');
     if (savedName) playerNameInput.value = savedName;
+
+    if (window.AntinDB && window.AntinDB.initPresence) {
+      window.AntinDB.initPresence({ page: 'Zincirlikuyu Metrobüs' });
+    }
 
     function startGame() {
       score = 0;
@@ -433,6 +438,11 @@
       statusMsg.style.color = '#0f172a';
       statusMsg.innerText = `Süre bitti! Toplam Metrobüse binme puanın: ${score}!`;
       actionBtn.innerText = "YENİDEN DENE 🔄";
+
+      // Hesaba otomatik skor kaydı
+      if (score > 0 && window.AntinDB && window.AntinDB.saveAccountScore) {
+        window.AntinDB.saveAccountScore('metrobuse-bin', score);
+      }
 
       // Skor kaydetme kartını göster
       if (score > 0) {

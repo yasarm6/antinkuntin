@@ -17,12 +17,19 @@
      - Ekstra ağır framework bağımlılıkları olmadan sıfır yükleme süresi ve %100 mobil uyumluluk sunar.
 4. **Veri ve Canlı Eşitleme (Supabase Bulut Entegrasyonu)**:
    - **Supabase Auth & Database & Realtime**:
-     - Kullanıcı hesapları ve favori listeleri Supabase `user_metadata` ve `localStorage` üzerinde çift yönlü eşitlenir.
-     - **Liderlik Tablosu (Leaderboard)**: `leaderboard` tablosu ile canlı skor kaydetme ve denetleme.
+     - Kullanıcı hesapları, favori listeleri ve **tüm oyun skorları** (`user_metadata.scores`) Supabase ve `localStorage` üzerinde çift yönlü eşitlenir.
+     - **Liderlik Tablosu (Leaderboard)**: `leaderboard` tablosu ile tüm oyunlar için canlı skor kaydetme ve admin panelinden denetleme.
      - **Canlı Oyuncu Takibi (Realtime Presence)**: `antin-realtime-presence` kanalı üzerinden sitede veya oyunlarda aktif olan tüm oyuncuları admin panelinde canlı izleme.
 5. **Yönetici Yetkilendirmesi (Admin Security)**:
    - Yönetici e-posta adresi: `yasarlovesf1@gmail.com`.
    - Bu hesapla giriş yapıldığında ana sayfada "👑 Admin Paneli" rozet butonu açılır ve `admin.html` kontrol merkezi tam yetkiyle çalışır.
+6. **⚠️ Yeni Oyun Ekleme Kuralı (Zorunlu Standart)**:
+   - Platforma eklenecek **her yeni oyun** mutlaka hesaplara ve Supabase'e skor kaydedebilir olmalıdır:
+     1. Oyunu `supabaseClient.js` içindeki `GAME_CATALOG` sözlüğüne (`id`, `title`, `shortTitle`, `emoji`, `unit`) ve `app.js` içindeki `GAMES_DATA` listesine ekle.
+     2. Oyunu `admin.html` içindeki `<select id="gameFilterSelect">` filtresine ekle.
+     3. Oyun HTML'inin sonuna Supabase CDN + `supabaseClient.js` ekleyip `AntinDB.mountGameScoreBar({ gameId, getScore })` (veya `AntinDB.saveScore` / `AntinDB.saveAccountScore`) bağla.
+7. **Canlı Yayın (Vercel)**:
+   - Tek resmi Vercel adresi: `antinkuntin.vercel.app` (ikincil `antinkuntin1.vercel.app` projesi kaldırılacak).
 
 ---
 
@@ -92,3 +99,8 @@ AntinKuntin/
    - **Favicon**: Projenin orijinal sevimli maskotundan 64x64 boyutunda vektörel `assets/favicon.svg` üretildi ve `index.html`, `admin.html`, `potatobros.html` sayfalarının `<head>` alanına bağlandı.
    - **Ses Varlıkları (`assets/sounds/`)**: HTML5 Audio & Web Audio standartları belirlendi; `.mp3` ve `.wav` dosyaları için klasör ve rehber hazırlandı.
    - **Görsel Varlıkları (`assets/images/`)**: Canvas `ctx.drawImage` ile 2D sprite ve arkaplan kullanım yönergeleri oluşturuldu.
+7. **Tüm Oyunlara Hesap Skor Kaydı & Gelişmiş Admin Oyuncu Karnesi (2 Aralık 2026)**:
+   - **Evrensel Skor & Hesap Senkronizasyonu (`supabaseClient.js`, `app.js`)**: Tüm 7 oyunun (`potatobros`, `metrobuse-bin`, `kum-havuzu`, `para-harca`, `asgari-karsilastir`, `memleket-carki`, `derinlik`) skorları hem aktif kullanıcı hesabına (`user_metadata.scores` + `localStorage`) hem de Supabase `leaderboard` tablosuna kaydedilir.
+   - **Ana Sayfa Rekor Rozetleri**: Giriş yapan kullanıcılar ana sayfadaki oyun kartlarının altında kendi en iyi skorlarını (`🏆 Rekorun: ...`) görebilir.
+   - **Tek Satırda Yeni Oyun Skor Desteği**: `AntinDB.mountGameScoreBar({ gameId, getScore })` bileşeni eklendi; yeni eklenen tüm oyunlar aynı standartla skor kaydedebilir.
+   - **Admin Paneli Güncellemesi (`admin.html`)**: Tüm 7 oyun için filtreleme, oyuncu adına göre arama, tüm kullanıcıların oyun bazlı rekorlarını gösteren **"Kullanıcıların Tüm Oyun Skorları (Oyuncu Karnesi)"** tablosu ve kayıtlı hesap skorları görünümü eklendi.

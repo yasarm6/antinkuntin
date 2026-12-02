@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Milyarderin Parasını Bitir - AntinKuntin</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Inter:wght@400;600&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --bg: #0f172a;
@@ -13,25 +15,33 @@
       --accent: #10b981;
       --accent-danger: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: 'Outfit', sans-serif;
       background: var(--bg);
       color: var(--text);
       padding-bottom: 60px;
     }
+
     header {
       background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding: 16px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
+
     .back-btn {
       color: #94a3b8;
       text-decoration: none;
@@ -40,7 +50,11 @@
       align-items: center;
       gap: 6px;
     }
-    .back-btn:hover { color: #fff; }
+
+    .back-btn:hover {
+      color: #fff;
+    }
+
     .money-tracker {
       background: linear-gradient(135deg, #059669, #10b981);
       color: #fff;
@@ -51,35 +65,55 @@
       letter-spacing: -1px;
       box-shadow: 0 8px 30px rgba(16, 185, 129, 0.25);
     }
+
     .container {
       max-width: 1100px;
       margin: 32px auto;
       padding: 0 20px;
     }
+
     .shop-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 20px;
     }
+
     .item-card {
       background: var(--card-bg);
       border-radius: 16px;
       padding: 20px;
       text-align: center;
-      border: 1px solid rgba(255,255,255,0.06);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .item-icon { font-size: 52px; margin-bottom: 8px; }
-    .item-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
-    .item-cost { color: #34d399; font-weight: 700; margin-bottom: 16px; font-size: 1.1rem; }
+
+    .item-icon {
+      font-size: 52px;
+      margin-bottom: 8px;
+    }
+
+    .item-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .item-cost {
+      color: #34d399;
+      font-weight: 700;
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+    }
+
     .controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
+
     .btn {
       flex: 1;
       padding: 10px;
@@ -90,10 +124,27 @@
       cursor: pointer;
       transition: transform 0.1s;
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-buy { background: var(--accent); color: white; }
-    .btn-sell { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.2); color: white; }
-    .btn-sell:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-buy {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-sell {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .btn-sell:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
     .item-qty {
       font-size: 1.1rem;
       font-weight: 800;
@@ -101,6 +152,7 @@
     }
   </style>
 </head>
+
 <body>
   <header>
     <a href="../../index.html" class="back-btn">← AntinKuntin Vitrini</a>
@@ -159,7 +211,7 @@
       });
     }
 
-    window.buyItem = function(id) {
+    window.buyItem = function (id) {
       const item = items.find(i => i.id === id);
       if (item && balance >= item.cost) {
         balance -= item.cost;
@@ -168,7 +220,7 @@
       }
     };
 
-    window.sellItem = function(id) {
+    window.sellItem = function (id) {
       const item = items.find(i => i.id === id);
       if (item && item.count > 0) {
         balance += item.cost;
@@ -179,5 +231,16 @@
 
     render();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../supabaseClient.js"></script>
+  <script>
+    if (window.AntinDB && window.AntinDB.mountGameScoreBar) {
+      window.AntinDB.mountGameScoreBar({
+        gameId: 'para-harca',
+        getScore: () => Math.floor((100000000000 - balance) / 1000000)
+      });
+    }
+  </script>
 </body>
+
 </html>

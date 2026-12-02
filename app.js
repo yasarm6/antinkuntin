@@ -93,6 +93,37 @@ class AuthService {
     this.STORAGE_USERS_KEY = 'antinkuntin_registered_users';
     this.STORAGE_ACTIVE_USER = 'antinkuntin_current_session';
     this.STORAGE_GUEST_FAVS = 'antinkuntin_guest_favorites';
+    this.STORAGE_GUEST_SCORES = 'antinkuntin_guest_scores';
+  }
+
+  getGuestScores() {
+    try {
+      const data = localStorage.getItem(this.STORAGE_GUEST_SCORES);
+      return data ? JSON.parse(data) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  mergeScoreMaps(baseMap = {}, incomingMap = {}) {
+    const result = { ...baseMap };
+    Object.keys(incomingMap || {}).forEach(gameId => {
+      const inc = incomingMap[gameId];
+      if (!inc) return;
+      const cur = result[gameId];
+      if (!cur) {
+        result[gameId] = { ...inc };
+      } else {
+        result[gameId] = {
+          best: Math.max(cur.best || 0, inc.best || 0),
+          last: inc.last !== undefined ? inc.last : cur.last,
+          plays: Math.max(cur.plays || 0, inc.plays || 0),
+          unit: inc.unit || cur.unit,
+          updatedAt: (inc.updatedAt && (!cur.updatedAt || inc.updatedAt > cur.updatedAt)) ? inc.updatedAt : cur.updatedAt
+        };
+      }
+    });
+    return result;
   }
 
   // Get all registered users from localStorage
@@ -125,6 +156,7 @@ class AuthService {
     const cleanEmail = email.trim().toLowerCase();
     const cleanUsername = username.trim() || cleanEmail.split('@')[0];
     const guestFavs = this.getGuestFavorites();
+    const guestScores = this.getGuestScores();
 
     const sb = window.AntinDB ? window.AntinDB.client : null;
     if (sb) {
@@ -135,7 +167,8 @@ class AuthService {
           options: {
             data: {
               username: cleanUsername,
-              favorites: guestFavs
+              favorites: guestFavs,
+              scores: guestScores
             }
           }
         });
@@ -147,12 +180,12 @@ class AuthService {
           username: cleanUsername,
           email: cleanEmail,
           favorites: guestFavs,
+          scores: guestScores,
           createdAt: new Date().toISOString()
         };
         this.updateUser(newUser);
-        if (guestFavs.length > 0) {
-          localStorage.removeItem(this.STORAGE_GUEST_FAVS);
-        }
+        if (guestFavs.length > 0) localStorage.removeItem(this.STORAGE_GUEST_FAVS);
+        if (Object.keys(guestScores).length > 0) localStorage.removeItem(this.STORAGE_GUEST_SCORES);
         return { success: true, user: newUser };
       } catch (e) {
         console.warn('Supabase kayıt uyarısı, yerel kaydediliyor:', e);
@@ -170,13 +203,13 @@ class AuthService {
       email: cleanEmail,
       password: password,
       favorites: guestFavs,
+      scores: guestScores,
       createdAt: new Date().toISOString()
     };
 
     this.updateUser(newUser);
-    if (guestFavs.length > 0) {
-      localStorage.removeItem(this.STORAGE_GUEST_FAVS);
-    }
+    if (guestFavs.length > 0) localStorage.removeItem(this.STORAGE_GUEST_FAVS);
+    if (Object.keys(guestScores).length > 0) localStorage.removeItem(this.STORAGE_GUEST_SCORES);
     return { success: true, user: newUser };
   }
 
@@ -184,6 +217,7 @@ class AuthService {
   async login(email, password) {
     const cleanEmail = email.trim().toLowerCase();
     const guestFavs = this.getGuestFavorites();
+    const guestScores = this.getGuestScores();
 
     const sb = window.AntinDB ? window.AntinDB.client : null;
     if (sb) {
@@ -202,17 +236,21 @@ class AuthService {
         const localFavs = localUser && Array.isArray(localUser.favorites) ? localUser.favorites : [];
         const mergedFavs = Array.from(new Set([...metaFavs, ...localFavs, ...guestFavs]));
 
+        const metaScores = (data.user?.user_metadata?.scores && typeof data.user.user_metadata.scores === 'object') ? data.user.user_metadata.scores : {};
+        const localScores = (localUser?.scores && typeof localUser.scores === 'object') ? localUser.scores : {};
+        const mergedScores = this.mergeScoreMaps(this.mergeScoreMaps(localScores, metaScores), guestScores);
+
         const loggedUser = {
           id: data.user.id,
           username: username,
           email: cleanEmail,
           favorites: mergedFavs,
+          scores: mergedScores,
           createdAt: data.user.created_at || new Date().toISOString()
         };
         this.updateUser(loggedUser);
-        if (guestFavs.length > 0) {
-          localStorage.removeItem(this.STORAGE_GUEST_FAVS);
-        }
+        if (guestFavs.length > 0) localStorage.removeItem(this.STORAGE_GUEST_FAVS);
+        if (Object.keys(guestScores).length > 0) localStorage.removeItem(this.STORAGE_GUEST_SCORES);
         return { success: true, user: loggedUser };
       } catch (e) {
         console.warn('Supabase giriş uyarısı, yerel deneniyor:', e);
@@ -230,12 +268,11 @@ class AuthService {
       return { success: false, message: 'Hatalı şifre girdiniz. Lütfen tekrar deneyin.' };
     }
 
-    const merged = Array.from(new Set([...(user.favorites || []), ...guestFavs]));
-    user.favorites = merged;
+    user.favorites = Array.from(new Set([...(user.favorites || []), ...guestFavs]));
+    user.scores = this.mergeScoreMaps(user.scores || {}, guestScores);
     this.updateUser(user);
-    if (guestFavs.length > 0) {
-      localStorage.removeItem(this.STORAGE_GUEST_FAVS);
-    }
+    if (guestFavs.length > 0) localStorage.removeItem(this.STORAGE_GUEST_FAVS);
+    if (Object.keys(guestScores).length > 0) localStorage.removeItem(this.STORAGE_GUEST_SCORES);
 
     return { success: true, user: user };
   }
@@ -266,13 +303,14 @@ class AuthService {
 
     // Sync to Supabase user_metadata if available
     const sb = window.AntinDB ? window.AntinDB.client : null;
-    if (sb && sb.auth && updatedUser.favorites) {
+    if (sb && sb.auth) {
       sb.auth.getUser().then(({ data }) => {
         if (data && data.user) {
           sb.auth.updateUser({
             data: {
               username: updatedUser.username,
-              favorites: updatedUser.favorites
+              favorites: updatedUser.favorites || [],
+              scores: updatedUser.scores || {}
             }
           }).catch(err => console.warn('Supabase metadata senkronizasyon uyarısı:', err));
         }
@@ -536,6 +574,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     projectGrid.innerHTML = filtered.map(game => {
       const isFav = favIds.includes(game.id);
+      const userBest = window.AntinDB ? window.AntinDB.getUserBestScore(game.id) : 0;
+      const gameMeta = window.AntinDB ? window.AntinDB.getGameMeta(game.id) : { unit: 'Puan' };
+      const scoreText = userBest > 0
+        ? `🏆 Rekorun: ${Number(userBest).toLocaleString('tr-TR')} ${gameMeta.unit}`
+        : '🎮 Tarayıcıda Hemen Oyna';
+
       return `
         <div class="game-card">
           <div class="card-top">
@@ -559,7 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="card-desc">${game.desc}</p>
 
           <div class="card-footer">
-            <span style="font-size: 0.78rem; font-weight: 600; color: #64748b;">🎮 Tarayıcıda Hemen Oyna</span>
+            <span style="font-size: 0.78rem; font-weight: 700; color: ${userBest > 0 ? '#0284c7' : '#64748b'};">${scoreText}</span>
             <a href="${game.url}" class="card-play-btn">
               <span>Oyna</span>
               <span>➜</span>
@@ -738,12 +782,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeFavs = Array.isArray(active.favorites) ? active.favorites : [];
         const mergedFavs = Array.from(new Set([...metaFavs, ...activeFavs]));
 
+        const metaScores = (session.user.user_metadata?.scores && typeof session.user.user_metadata.scores === 'object') ? session.user.user_metadata.scores : {};
+        const activeScores = (active.scores && typeof active.scores === 'object') ? active.scores : {};
+        const mergedScores = auth.mergeScoreMaps(activeScores, metaScores);
+
         const updated = {
           ...active,
           id: session.user.id,
           username: metaUser,
           email: session.user.email,
-          favorites: mergedFavs
+          favorites: mergedFavs,
+          scores: mergedScores
         };
         auth.updateUser(updated);
         updateAuthUI();

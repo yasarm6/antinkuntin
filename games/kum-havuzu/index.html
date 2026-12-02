@@ -21514,6 +21514,18 @@ if (document.referrer && document.referrer.indexOf("r74n.") === -1) {
 	gtag('config', 'UA-93720349-9');
 </script>
 
+<!-- AntinKuntin Skor & Hesap Entegrasyonu -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../supabaseClient.js"></script>
+<script>
+	if (window.AntinDB && window.AntinDB.mountGameScoreBar) {
+		window.AntinDB.mountGameScoreBar({
+			gameId: 'kum-havuzu',
+			getScore: () => (typeof currentPixels !== 'undefined' && Array.isArray(currentPixels)) ? currentPixels.length : 0
+		});
+	}
+</script>
+
 </body>
 
 </html>

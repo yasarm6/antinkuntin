@@ -216,5 +216,15 @@
     inputEl.addEventListener('input', updateCalculations);
     updateCalculations();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../supabaseClient.js"></script>
+  <script>
+    if (window.AntinDB && window.AntinDB.mountGameScoreBar) {
+      window.AntinDB.mountGameScoreBar({
+        gameId: 'asgari-karsilastir',
+        getScore: () => Math.min(2000000000, Math.floor((parseFloat(document.getElementById('salaryInput').value) || 0) / 15))
+      });
+    }
+  </script>
 </body>
 </html>

@@ -248,14 +248,26 @@
 
   <script>
     const depthVal = document.getElementById('depthVal');
+    let maxDepth = 0;
     window.addEventListener('scroll', () => {
       const scrollY = window.scrollY;
       // 0 - 5500px scroll aralığını 0 ile 160 metre arasına oranlayalım
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
       const calculatedDepth = Math.round(progress * 160);
+      if (calculatedDepth > maxDepth) maxDepth = calculatedDepth;
       depthVal.textContent = `-${calculatedDepth} m`;
     });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../supabaseClient.js"></script>
+  <script>
+    if (window.AntinDB && window.AntinDB.mountGameScoreBar) {
+      window.AntinDB.mountGameScoreBar({
+        gameId: 'derinlik',
+        getScore: () => maxDepth
+      });
+    }
   </script>
 </body>
 </html>
