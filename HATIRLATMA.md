@@ -39,6 +39,8 @@ AntinKuntin/
 ├── index.html              # Ana vitrin (Temiz beyaz zemin + renkli vitrin kartları + duyuru bandı)
 ├── admin.html              # Canlı Yönetici Paneli (Canlı oyuncular, skor denetimi, duyuru yönetimi)
 ├── potatobros.html         # PotatoBros Arena Hayatta Kalma oyunu (Brotato esintili)
+├── wordify.html            # Wordify — Konulu Türkçe Kelime Oyunu (data.json destekli)
+├── data.json               # Wordify kategori ve kelime veri seti (16 kategori, 260+ kelime)
 ├── style.css               # Neal.fun ferah açık tema + canlı renk detayları + admin stilleri
 ├── app.js                  # Kategori filtreleme, arama, favori ve oturum yönetimi
 ├── supabaseClient.js       # Supabase Client, Leaderboard, Presence ve Realtime servisleri
@@ -53,8 +55,7 @@ AntinKuntin/
 │   ├── metrobuse-bin/      # Zincirlikuyu Metrobüs Kapı Kapmaca refleks oyunu
 │   ├── para-harca/         # "Bir Türk Zengininin Parasını Bitir" (100 Milyar TL bütçe)
 │   ├── asgari-karsilastir/ # "Maaşınla Ne Alabiliyorsun?"
-│   ├── memleket-carki/     # "Absürt Memleket & Görev Çarkı"
-│   └── derinlik/           # "İstanbul'un Altına İn"
+│   └── memleket-carki/     # "Absürt Memleket & Görev Çarkı"
 └── HATIRLATMA.md           # Proje hafızası, yapılanlar ve yol haritası
 ```
 
@@ -68,7 +69,7 @@ AntinKuntin/
 5. 🪙 **Maaşınla Ne Alabilirsin?**: Gelirini girip fıstık, altın ve Boğaz geçişine göre canlı analiz.
 6. 🚌 **Metrobüse Binme Simülatörü**: Zincirlikuyu kapı açılınca içeri dalma refleks oyunu (Canlı Liderlik Tablosu entegreli).
 7. 🎡 **Memleket Dedikodu Çarkı**: Rastgele 81 il efsaneleri.
-8. ⛏️ **İstanbul'un Altına İn**: İnteraktif skrol derinlik simülasyonu.
+8. 🔤 **Wordify — Konulu Kelime Oyunu**: `data.json` ile 16 kategoride Türkçe kelime bulmaca (Skor ve liderlik tablosu entegreli).
 
 ---
 

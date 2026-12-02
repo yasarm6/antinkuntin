@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Wordify — Konulu Kelime Oyunu</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0a0e1a;
+    color: #e8ecf5;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: radial-gradient(ellipse at 20% 0%, #1a2340 0%, #0a0e1a 55%, #06080f 100%);
+    overflow: hidden;
+  }
+
+  /* ---------- EKRANLAR ---------- */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s ease;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .screen.active { opacity: 1; pointer-events: auto; }
+
+  /* ---------- ANA EKRAN ---------- */
+  #homeScreen {
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .logo {
+    font-size: clamp(2.8rem, 13vw, 5.5rem);
+    font-weight: 900;
+    letter-spacing: .06em;
+    margin: 0;
+    background: linear-gradient(90deg, #00d2ff, #6c5ce7, #ff6b9d, #00d2ff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientShift 5s linear infinite;
+    filter: drop-shadow(0 0 24px rgba(108, 92, 231, .45));
+  }
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  .tagline {
+    margin: 0 0 26px;
+    font-size: clamp(.85rem, 3.6vw, 1.05rem);
+    color: #8b95ad;
+    letter-spacing: .04em;
+  }
+
+  .play-btn {
+    padding: 16px 54px;
+    font-size: clamp(1rem, 4vw, 1.25rem);
+    font-weight: 800;
+    letter-spacing: .14em;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #00d2ff, #6c5ce7);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(108, 92, 231, .5);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .play-btn:hover  { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 42px rgba(108, 92, 231, .75); }
+  .play-btn:active { transform: scale(.96); }
+  .play-btn.small  { padding: 13px 38px; font-size: .95rem; margin-top: 18px; }
+
+  .hint {
+    max-width: 320px;
+    margin-top: 18px;
+    font-size: .78rem;
+    line-height: 1.6;
+    color: #5c6782;
+  }
+
+  /* ---------- KONU SEÇİM EKRANI ---------- */
+  #topicScreen {
+    justify-content: center;
+    gap: clamp(26px, 6vh, 46px);
+    padding: 20px;
+  }
+
+  .screen-title {
+    margin: 0;
+    font-size: clamp(1rem, 4.4vw, 1.4rem);
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: #b8c3dd;
+    text-transform: uppercase;
+    transition: color .3s;
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(8px, 2vw, 18px);
+    perspective: 1200px;
+    min-height: 120px;
+  }
+
+  .topic-card {
+    width: clamp(64px, 15vw, 122px);
+    height: clamp(88px, 21vw, 168px);
+    border-radius: 14px;
+    background: linear-gradient(160deg, #1e2744, #121a30);
+    border: 1px solid rgba(108, 92, 231, .35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    font-size: clamp(9px, 2.1vw, 13px);
+    font-weight: 700;
+    line-height: 1.3;
+    color: #b8c3dd;
+    box-shadow: inset 0 0 34px rgba(108, 92, 231, .14);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s, box-shadow .35s, border-color .35s, color .35s, filter .35s;
+    overflow: hidden;
+    word-break: break-word;
+  }
+
+  .topic-card.stopped { animation: cardStop .35s ease; }
+  @keyframes cardStop {
+    0%   { transform: translateY(-6px); }
+    60%  { transform: translateY(2px); }
+    100% { transform: translateY(0); }
+  }
+
+  .topic-card.winner {
+    transform: scale(1.22) translateY(-8px);
+    border-color: #00d2ff;
+    color: #fff;
+    z-index: 3;
+    box-shadow: 0 0 42px rgba(0, 210, 255, .85), inset 0 0 34px rgba(0, 210, 255, .35);
+    animation: winnerPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes winnerPulse {
+    0%, 100% { box-shadow: 0 0 42px rgba(0,210,255,.85), inset 0 0 34px rgba(0,210,255,.35); }
+    50%      { box-shadow: 0 0 66px rgba(0,210,255,1),  inset 0 0 44px rgba(0,210,255,.55); }
+  }
+
+  .topic-card.dimmed {
+    opacity: .18;
+    transform: scale(.82);
+    filter: blur(1.5px);
+  }
+
+  /* ---------- OYUN EKRANI ---------- */
+  #gameScreen {
+    justify-content: flex-start;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .game-header {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    border: 1px solid rgba(108, 92, 231, .35);
+    background: rgba(30, 39, 68, .65);
+    color: #b8c3dd;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .12s;
+  }
+  .icon-btn:hover  { background: rgba(108, 92, 231, .35); color: #fff; }
+  .icon-btn:active { transform: scale(.92); }
+
+  .topic-badge {
+    flex: 1;
+    max-width: 260px;
+    text-align: center;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(0,210,255,.16), rgba(108,92,231,.16));
+    border: 1px solid rgba(0, 210, 255, .4);
+    font-size: clamp(.72rem, 3vw, .86rem);
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #7fe3ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .board-wrap {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+  }
+
+  .board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap, 6px);
+  }
+
+  .row {
+    display: flex;
+    gap: var(--gap, 6px);
+  }
+  .row.shake { animation: shake .4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-7px); }
+    40%      { transform: translateX(7px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(5px); }
+  }
+
+  .cell {
+    width: var(--cell, 54px);
+    height: var(--cell, 54px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 2px solid #2b3450;
+    background: rgba(22, 29, 51, .55);
+    font-size: calc(var(--cell, 54px) * .48);
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    transition: border-color .15s, background .15s, transform .1s;
+    will-change: transform;
+  }
+  .cell.filled { border-color: #4a5678; animation: popIn .1s ease; }
+  @keyframes popIn {
+    0%   { transform: scale(.9); }
+    100% { transform: scale(1); }
+  }
+
+  .cell.reveal { animation: reveal .42s ease forwards; }
+  @keyframes reveal {
+    0%   { transform: rotateX(0deg); }
+    50%  { transform: rotateX(90deg); }
+    100% { transform: rotateX(0deg); }
+  }
+
+  .cell.correct { background: #2ecc71; border-color: #2ecc71; color: #06210f; }
+  .cell.present { background: #f1c40f; border-color: #f1c40f; color: #241d00; }
+  .cell.absent  { background: #39415a; border-color: #39415a; color: #7e88a3; }
+
+  /* ---------- KLAVYE ---------- */
+  .keyboard {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px clamp(6px, 2vw, 14px) calc(10px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(3px, 1vw, 6px);
+  }
+
+  .key {
+    flex: 1 1 0;
+    max-width: 46px;
+    height: clamp(42px, 6.4vh, 54px);
+    border: none;
+    border-radius: 8px;
+    background: #2b3450;
+    color: #e8ecf5;
+    font-size: clamp(.72rem, 3.2vw, .95rem);
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .12s, transform .08s, color .12s;
+    touch-action: manipulation;
+  }
+  .key:active { transform: scale(.94); }
+
+  .key.wide { flex: 1.55 1 0; max-width: 68px; font-size: clamp(.6rem, 2.6vw, .76rem); }
+
+  .key.correct { background: #2ecc71; color: #06210f; }
+  .key.present { background: #f1c40f; color: #241d00; }
+  .key.absent  { background: #1b2135; color: #4b5570; }
+
+  /* ---------- SONUÇ KATMANI ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 15, .86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .overlay-card {
+    width: 100%;
+    max-width: 340px;
+    padding: 30px 26px 26px;
+    text-align: center;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #1a2340, #10162a);
+    border: 1px solid rgba(108, 92, 231, .42);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .65);
+    transform: scale(.88);
+    transition: transform .38s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .overlay.show .overlay-card { transform: scale(1); }
+
+  .overlay-emoji { font-size: 3rem; line-height: 1; margin-bottom: 10px; }
+
+  .overlay-card h2 {
+    margin: 0 0 10px;
+    font-size: 1.4rem;
+    letter-spacing: .04em;
+  }
+
+  .overlay-card p {
+    margin: 0;
+    font-size: .92rem;
+    line-height: 1.7;
+    color: #9aa5bf;
+  }
+  .overlay-card p strong { color: #7fe3ff; letter-spacing: .08em; }
+
+  .ghost-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(108, 92, 231, .4);
+    background: transparent;
+    color: #9aa5bf;
+    font-size: .86rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+  .ghost-btn:hover { background: rgba(108, 92, 231, .18); color: #fff; }
+
+  @media (max-height: 620px) {
+    .game-header { padding-top: 6px; padding-bottom: 4px; }
+    .icon-btn { width: 36px; height: 36px; font-size: 1.05rem; }
+    .topic-badge { padding: 7px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= ANA EKRAN ================= -->
+  <section id="homeScreen" class="screen active">
+    <a href="index.html" style="position:absolute;top:16px;left:16px;color:#8b95ad;text-decoration:none;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">← AntinKuntin</a>
+    <h1 class="logo">WORDİFY</h1>
+    <p class="tagline">Konulu kelime tahmin oyunu</p>
+    <button id="playBtn" class="play-btn">OYNA</button>
+    <p class="hint">Rastgele bir konu seçilir ve o konuya ait kelimeyi 6 denemede bulmaya çalışırsın.</p>
+    <div id="wordifyScoreBadge" style="margin-top:10px;font-size:13px;color:#00d2ff;font-weight:700;"></div>
+  </section>
+
+  <!-- ================= KONU SEÇİMİ ================= -->
+  <section id="topicScreen" class="screen">
+    <h2 class="screen-title" id="topicTitle">Konu Seçiliyor...</h2>
+    <div id="cardsContainer" class="cards"></div>
+  </section>
+
+  <!-- ================= OYUN ================= -->
+  <section id="gameScreen" class="screen">
+    <header class="game-header">
+      <button id="backBtn" class="icon-btn" aria-label="Ana ekran">&#8592;</button>
+      <div class="topic-badge" id="topicLabel">—</div>
+      <button id="restartBtn" class="icon-btn" aria-label="Yeni oyun">&#8635;</button>
+    </header>
+    <div class="board-wrap">
+      <div id="board" class="board"></div>
+    </div>
+    <div id="keyboard" class="keyboard"></div>
+  </section>
+
+  <!-- ================= SONUÇ ================= -->
+  <div id="overlay" class="overlay">
+    <div class="overlay-card">
+      <div id="overlayEmoji" class="overlay-emoji">🎉</div>
+      <h2 id="overlayTitle">Tebrikler!</h2>
+      <p id="overlayText"></p>
+      <button id="overlayNew" class="play-btn small">Yeni Konu</button>
+      <button id="overlayHome" class="ghost-btn">Ana Ekran</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================================
+   VERİ KATMANI
+   -------------------------------------------------------------------------
+   data.json dosyan varsa otomatik onu yükler. Yoksa aşağıdaki örnek veri
+   kullanılır. Format:
+
+   {
+     "topics": [
+       { "name": "Meyveler", "words": ["ELMA", "ARMUT", "KİRAZ"] },
+       ...
+     ]
+   }
+
+   Kelimeleri büyük harf ve doğru Türkçe karakterlerle yazman önerilir.
+   (İ / I ayrımı önemlidir.)
+   ========================================================================= */
+
+const DEFAULT_DATA = {
+  topics: [
+    { name: "Meyveler",   words: ["ELMA", "ARMUT", "KİRAZ", "ÜZÜM", "KAVUN", "ÇİLEK", "MUZ", "AYVA", "NAR", "İNCİR"] },
+    { name: "Renkler",    words: ["MAVİ", "YEŞİL", "SARI", "MOR", "TURUNCU", "PEMBE", "LACİVERT", "BEYAZ", "SİYAH", "KIRMIZI"] },
+    { name: "Hayvanlar",  words: ["ASLAN", "KAPLAN", "KARTAL", "YILAN", "BALIK", "TAVŞAN", "KEDİ", "KÖPEK", "AYI", "KURT"] },
+    { name: "Ülkeler",    words: ["TÜRKİYE", "ALMANYA", "FRANSA", "İTALYA", "JAPONYA", "BREZİLYA", "KANADA", "MISIR", "HİNDİSTAN"] },
+    { name: "Meslekler",  words: ["DOKTOR", "ÖĞRETMEN", "MÜHENDİS", "AVUKAT", "PİLOT", "AŞÇI", "BERBER", "TERZİ", "RESSAM"] },
+    { name: "Sporlar",    words: ["FUTBOL", "BASKETBOL", "VOLEYBOL", "TENİS", "YÜZME", "BOKS", "GÜREŞ", "KAYAK", "BİSİKLET"] },
+    { name: "Şehirler",   words: ["İSTANBUL", "ANKARA", "İZMİR", "BURSA", "ANTALYA", "ADANA", "KONYA", "TRABZON", "RİZE"] },
+    { name: "Yiyecekler", words: ["PİZZA", "MAKARNA", "KEBAP", "SUSHI", "TACO", "SALATA", "ÇORBA", "BÖREK", "SİMİT"] }
+  ]
+};
+
+let DATA = DEFAULT_DATA;
+
+async function loadData() {
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const json = await res.json();
+    if (json && Array.isArray(json.topics) && json.topics.length) {
+      DATA = json;
+    }
+  } catch (_) {
+    /* data.json yoksa / erişilemiyorsa varsayılan veri kalır */
+  }
+}
+loadData();
+
+
+/* =========================================================================
+   YARDIMCILAR
+   ========================================================================= */
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rnd = (n) => Math.floor(Math.random() * n);
+const pick = (arr) => arr[rnd(arr.length)];
+
+const homeScreen      = $("homeScreen");
+const topicScreen     = $("topicScreen");
+const gameScreen      = $("gameScreen");
+const board           = $("board");
+const keyboard        = $("keyboard");
+const cardsContainer  = $("cardsContainer");
+const topicTitle      = $("topicTitle");
+const topicLabel      = $("topicLabel");
+const overlay         = $("overlay");
+
+let animToken = 0; // devam eden animasyonları iptal etmek için
+
+function showScreen(el) {
+  [homeScreen, topicScreen, gameScreen].forEach((s) => s.classList.toggle("active", s === el));
+}
+
+function normalizeWord(w) {
+  return String(w).trim().toLocaleUpperCase("tr-TR");
+}
+
+function vibrate(ms) {
+  if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+}
+
+
+/* =========================================================================
+   KONU SEÇİM ANİMASYONU
+   ========================================================================= */
+async function startTopicSelection() {
+  const token = ++animToken;
+
+  showScreen(topicScreen);
+  overlay.classList.remove("show");
+
+  topicTitle.textContent = "Konu Seçiliyor...";
+  cardsContainer.innerHTML = "";
+
+  if (!DATA.topics || !DATA.topics.length) {
+    topicTitle.textContent = "Veri bulunamadı";
+    return;
+  }
+
+  const names = DATA.topics.map((t) => t.name);
+  const chosen = pick(DATA.topics);
+  const CARD_COUNT = 5;
+
+  // Kartları oluştur
+  const cards = [];
+  for (let i = 0; i < CARD_COUNT; i++) {
+    const card = document.createElement("div");
+    card.className = "topic-card";
+    card.textContent = pick(names);
+    cardsContainer.appendChild(card);
+    cards.push(card);
+  }
+
+  // Hepsi hızlıca dönsün
+  const intervals = cards.map((card) =>
+    setInterval(() => {
+      card.textContent = pick(names);
+    }, 70)
+  );
+
+  await sleep(1700);
+  if (token !== animToken) { intervals.forEach(clearInterval); return; }
+
+  // Kazananı rastgele belirle
+  const winnerIdx = rnd(CARD_COUNT);
+  const others = cards
+    .map((_, i) => i)
+    .filter((i) => i !== winnerIdx)
+    .sort(() => Math.random() - 0.5);
+
+  // Diğerleri sırayla dursun
+  for (const i of others) {
+    clearInterval(intervals[i]);
+    cards[i].textContent = pick(names);
+    cards[i].classList.add("stopped");
+    await sleep(170);
+    if (token !== animToken) { intervals.forEach(clearInterval); return; }
+  }
+
+  // Kazanan en son, seçilen konuyla dursun
+  clearInterval(intervals[winnerIdx]);
+  cards[winnerIdx].textContent = chosen.name;
+  cards[winnerIdx].classList.add("winner");
+
+  others.forEach((i) => cards[i].classList.add("dimmed"));
+  topicTitle.textContent = "Konun";
+
+  vibrate([18, 60, 30]);
+
+  await sleep(1500);
+  if (token !== animToken) return;
+
+  startGame(chosen);
+}
+
+
+/* =========================================================================
+   OYUN DURUMU
+   ========================================================================= */
+const MAX_ATTEMPTS = 6;
+const KB_LAYOUT = [
+  ["E","R","T","Y","U","I","O","P","Ğ","Ü"],
+  ["A","S","D","F","G","H","J","K","L","Ş","İ"],
+  ["GİR","Z","C","V","B","N","M","Ö","Ç","⌫"]
+];
+
+const state = {
+  topic: null,
+  answer: "",
+  wordLength: 0,
+  attempts: MAX_ATTEMPTS,
+  guesses: [],
+  results: [],
+  current: "",
+  animating: false,
+  gameOver: false
+};
+
+let letterStatus = {}; // harf -> en iyi durum
+
+
+/* =========================================================================
+   OYUNU BAŞLAT
+   ========================================================================= */
+function startGame(topic) {
+  state.topic = topic;
+  const rawWord = pick(topic.words);
+  state.answer = normalizeWord(rawWord);
+  state.wordLength = state.answer.length;
+
+  state.guesses = [];
+  state.results = [];
+  state.current = "";
+  state.animating = false;
+  state.gameOver = false;
+  letterStatus = {};
+
+  topicLabel.textContent = topic.name;
+
+  showScreen(gameScreen);
+  renderBoard();
+  renderKeyboard();
+
+  requestAnimationFrame(() => {
+    layoutBoard();
+    requestAnimationFrame(layoutBoard);
+  });
+}
+
+
+/* =========================================================================
+   TAHTA
+   ========================================================================= */
+function renderBoard() {
+  board.innerHTML = "";
+  board.style.setProperty("--rows", state.attempts);
+  board.style.setProperty("--cols", state.wordLength);
+
+  for (let r = 0; r < state.attempts; r++) {
+    const row = document.createElement("div");
+    row.className = "row";
+    for (let c = 0; c < state.wordLength; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      row.appendChild(cell);
+    }
+    board.appendChild(row);
+  }
+}
+
+function layoutBoard() {
+  if (!state.wordLength) return;
+
+  const cols = state.wordLength;
+  const rows = state.attempts;
+  const gap = 6;
+
+  const wrap = board.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  const availW = Math.min(rect.width - 20, 520);
+  const availH = rect.height - 16;
+
+  if (availW <= 0 || availH <= 0) return;
+
+  const byW = (availW - gap * (cols - 1)) / cols;
+  const byH = (availH - gap * (rows - 1)) / rows;
+  const size = Math.max(22, Math.min(60, byW, byH));
+
+  board.style.setProperty("--cell", size.toFixed(1) + "px");
+  board.style.setProperty("--gap", gap + "px");
+}
+
+window.addEventListener("resize", () => {
+  if (gameScreen.classList.contains("active")) layoutBoard();
+});
+window.addEventListener("orientationchange", () => {
+  setTimeout(() => {
+    if (gameScreen.classList.contains("active")) layoutBoard();
+  }, 250);
+});
+
+function renderCurrentRow() {
+  const rowIdx = state.guesses.length;
+  if (rowIdx >= state.attempts) return;
+  const rowEl = board.children[rowIdx];
+  if (!rowEl) return;
+
+  for (let c = 0; c < state.wordLength; c++) {
+    const cell = rowEl.children[c];
+    const ch = state.current[c] || "";
+    cell.textContent = ch;
+    cell.classList.toggle("filled", !!ch);
+  }
+}
+
+function shakeCurrentRow() {
+  const rowEl = board.children[state.guesses.length];
+  if (!rowEl) return;
+  rowEl.classList.remove("shake");
+  void rowEl.offsetWidth;
+  rowEl.classList.add("shake");
+  vibrate(45);
+}
+
+
+/* =========================================================================
+   DEĞERLENDİRME (Wordle mantığı)
+   ========================================================================= */
+function evaluate(guess, answer) {
+  const len = guess.length;
+  const result = new Array(len).fill("absent");
+  const used = new Array(len).fill(false);
+
+  // 1. geçiş: doğru yerde olanlar
+  for (let i = 0; i < len; i++) {
+    if (guess[i] === answer[i]) {
+      result[i] = "correct";
+      used[i] = true;
+    }
+  }
+
+  // 2. geçiş: kelimede olan ama yanlış yerde olanlar
+  for (let i = 0; i < len; i++) {
+    if (result[i] === "correct") continue;
+    for (let j = 0; j < len; j++) {
+      if (!used[j] && guess[i] === answer[j]) {
+        result[i] = "present";
+        used[j] = true;
+        break;
+      }
+    }
+  }
+
+  return result;
+}
+
+
+/* =========================================================================
+   TAHMİN GÖNDERME
+   ========================================================================= */
+function submitGuess() {
+  if (state.gameOver || state.animating) return;
+
+  if (state.current.length !== state.wordLength) {
+    shakeCurrentRow();
+    return;
+  }
+
+  const guess = state.current;
+  const rowIdx = state.guesses.length;
+  const res = evaluate(guess, state.answer);
+  const rowEl = board.children[rowIdx];
+  const cols = state.wordLength;
+
+  state.current = "";
+  state.animating = true;
+  state.guesses.push(guess);
+  state.results.push(res);
+
+  const STAGGER = 95;
+  const DURATION = 420;
+
+  for (let c = 0; c < cols; c++) {
+    const cell = rowEl.children[c];
+    cell.textContent = guess[c];
+    cell.style.animationDelay = (c * STAGGER) + "ms";
+    cell.classList.add("reveal");
+
+    setTimeout(() => {
+      cell.classList.add(res[c]);
+    }, c * STAGGER + DURATION / 2);
+  }
+
+  vibrate(20);
+
+  const total = (cols - 1) * STAGGER + DURATION + 60;
+
+  setTimeout(() => {
+    state.animating = false;
+    updateKeyboard();
+    checkGameEnd(guess);
+  }, total);
+}
+
+function checkGameEnd(guess) {
+  if (guess === state.answer) {
+    state.gameOver = true;
+    vibrate([30, 60, 30, 60, 60]);
+    setTimeout(() => showOverlay(true), 350);
+  } else if (state.guesses.length >= state.attempts) {
+    state.gameOver = true;
+    setTimeout(() => showOverlay(false), 350);
+  }
+}
+
+let sessionScore = 0;
+
+function showOverlay(win) {
+  $("overlayEmoji").textContent = win ? "🎉" : "😕";
+  $("overlayTitle").textContent = win ? "Tebrikler!" : "Oyun Bitti";
+
+  let gained = 0;
+  if (win) {
+    gained = Math.max(100, (7 - state.guesses.length) * 100);
+    sessionScore += gained;
+    if (window.AntinDB && window.AntinDB.saveAccountScore) {
+      window.AntinDB.saveAccountScore('wordify', sessionScore);
+    }
+    const badgeEl = $("wordifyScoreBadge");
+    if (badgeEl) badgeEl.textContent = `Oturum Puanı: ${sessionScore} Puan`;
+  }
+
+  $("overlayText").innerHTML = win
+    ? `Kelimeyi <strong>${state.guesses.length}</strong> denemede buldun (+${gained} Puan):<br><strong>${state.answer}</strong><br><span style="font-size:0.85em;color:#00d2ff;">Toplam Puan: ${sessionScore}</span>`
+    : `Doğru cevap şuydu:<br><strong>${state.answer}</strong>`;
+  overlay.classList.add("show");
+}
+
+
+/* =========================================================================
+   KLAVYE
+   ========================================================================= */
+function renderKeyboard() {
+  keyboard.innerHTML = "";
+
+  KB_LAYOUT.forEach((rowKeys) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "kb-row";
+
+    rowKeys.forEach((k) => {
+      const btn = document.createElement("button");
+      btn.className = "key";
+      btn.type = "button";
+
+      if (k === "GİR") {
+        btn.classList.add("wide");
+        btn.dataset.action = "enter";
+      } else if (k === "⌫") {
+        btn.classList.add("wide");
+        btn.dataset.action = "back";
+      } else {
+        btn.dataset.key = k;
+      }
+
+      btn.textContent = k;
+      btn.addEventListener("click", () => handleKey(k));
+      rowEl.appendChild(btn);
+    });
+
+    keyboard.appendChild(rowEl);
+  });
+}
+
+const RANK = { absent: 0, present: 1, correct: 2 };
+
+function updateKeyboard() {
+  letterStatus = {};
+
+  state.guesses.forEach((g, i) => {
+    const r = state.results[i];
+    for (let j = 0; j < g.length; j++) {
+      const ch = g[j];
+      const st = r[j];
+      if (!letterStatus[ch] || RANK[st] > RANK[letterStatus[ch]]) {
+        letterStatus[ch] = st;
+      }
+    }
+  });
+
+  keyboard.querySelectorAll(".key[data-key]").forEach((btn) => {
+    btn.classList.remove("correct", "present", "absent");
+    const st = letterStatus[btn.dataset.key];
+    if (st) btn.classList.add(st);
+  });
+}
+
+
+/* =========================================================================
+   GİRİŞ YÖNETİMİ
+   ========================================================================= */
+function handleKey(k) {
+  if (state.gameOver || state.animating) return;
+
+  if (k === "GİR") {
+    submitGuess();
+    return;
+  }
+
+  if (k === "⌫") {
+    if (state.current.length > 0) {
+      state.current = state.current.slice(0, -1);
+      renderCurrentRow();
+    }
+    return;
+  }
+
+  if (state.current.length < state.wordLength) {
+    state.current += k;
+    renderCurrentRow();
+    vibrate(8);
+  }
+}
+
+// Fiziksel klavye
+document.addEventListener("keydown", (e) => {
+  if (!gameScreen.classList.contains("active")) return;
+
+  if (e.key === "Enter") {
+    e.preventDefault();
+    handleKey("GİR");
+    return;
+  }
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    handleKey("⌫");
+    return;
+  }
+  if (e.key.length === 1) {
+    const ch = e.key.toLocaleUpperCase("tr-TR");
+    if (/^[A-ZÇĞİÖŞÜ]$/.test(ch)) {
+      e.preventDefault();
+      handleKey(ch);
+    }
+  }
+});
+
+
+/* =========================================================================
+   OLAYLAR
+   ========================================================================= */
+$("playBtn").addEventListener("click", () => {
+  vibrate(12);
+  startTopicSelection();
+});
+
+$("backBtn").addEventListener("click", () => {
+  animToken++;
+  overlay.classList.remove("show");
+  state.gameOver = true;
+  showScreen(homeScreen);
+});
+
+$("restartBtn").addEventListener("click", () => {
+  overlay.classList.remove("show");
+  startTopicSelection();
+});
+
+$("overlayNew").addEventListener("click", () => {
+  overlay.classList.remove("show");
+  startTopicSelection();
+});
+
+$("overlayHome").addEventListener("click", () => {
+  animToken++;
+  overlay.classList.remove("show");
+  state.gameOver = true;
+  showScreen(homeScreen);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabaseClient.js"></script>
+<script>
+  if (window.AntinDB && window.AntinDB.mountGameScoreBar) {
+    window.AntinDB.mountGameScoreBar({
+      gameId: 'wordify',
+      getScore: () => sessionScore
+    });
+  }
+</script>
+</body>
+</html>

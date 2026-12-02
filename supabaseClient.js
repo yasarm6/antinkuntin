@@ -52,12 +52,12 @@ const GAME_CATALOG = {
     emoji: '🎡',
     unit: 'Çevirme'
   },
-  'derinlik': {
-    id: 'derinlik',
-    title: 'İstanbul\'un Altına İn',
-    shortTitle: 'İstanbul Derinlik',
-    emoji: '⛏️',
-    unit: 'Metre'
+  'wordify': {
+    id: 'wordify',
+    title: 'Wordify — Konulu Kelime Oyunu',
+    shortTitle: 'Wordify Kelime',
+    emoji: '🔤',
+    unit: 'Puan'
   }
 };
 

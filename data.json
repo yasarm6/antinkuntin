@@ -1,0 +1,68 @@
+{
+  "topics": [
+    {
+      "name": "Meyveler",
+      "words": ["ELMA", "ARMUT", "KİRAZ", "ÜZÜM", "KAVUN", "KARPUZ", "ÇİLEK", "AYVA", "İNCİR", "ŞEFTALİ", "KAYISI", "PORTAKAL", "MANDALİNA", "LİMON", "VİŞNE", "ERİK", "BÖĞÜRTLEN"]
+    },
+    {
+      "name": "Sebzeler",
+      "words": ["DOMATES", "BİBER", "PATLICAN", "SALATALIK", "HAVUÇ", "PATATES", "SOĞAN", "SARIMSAK", "ISPANAK", "KABAK", "LAHANA", "PIRASA", "TURP", "BROKOLİ", "ENGİNAR", "BAMYA", "BEZELYE"]
+    },
+    {
+      "name": "Hayvanlar",
+      "words": ["ASLAN", "KAPLAN", "KARTAL", "YILAN", "BALIK", "TAVŞAN", "KEDİ", "KÖPEK", "KURT", "TİLKİ", "ZÜRAFA", "PENGUEN", "YUNUS", "KAPLUMBAĞA", "KİRPİ", "SINCAP", "BAYKUŞ", "SERÇE", "FLAMİNGO"]
+    },
+    {
+      "name": "Renkler",
+      "words": ["MAVİ", "YEŞİL", "SARI", "TURUNCU", "PEMBE", "LACİVERT", "BEYAZ", "SİYAH", "KIRMIZI", "BORDO", "TURKUAZ", "EFLATUN", "KAHVERENGİ", "FÜME", "HARDAL", "LİLA", "BEJ"]
+    },
+    {
+      "name": "Ülkeler",
+      "words": ["TÜRKİYE", "ALMANYA", "FRANSA", "İTALYA", "JAPONYA", "BREZİLYA", "KANADA", "MISIR", "İSPANYA", "PORTEKİZ", "NORVEÇ", "İSVEÇ", "YUNANİSTAN", "MEKSİKA", "ARJANTİN", "FAS", "POLONYA"]
+    },
+    {
+      "name": "Şehirler",
+      "words": ["İSTANBUL", "ANKARA", "İZMİR", "BURSA", "ANTALYA", "ADANA", "KONYA", "TRABZON", "RİZE", "ESKİŞEHİR", "GAZİANTEP", "KAYSERİ", "SAMSUN", "MERSİN", "MUĞLA", "NEVŞEHİR", "ÇANAKKALE", "MARDİN"]
+    },
+    {
+      "name": "Meslekler",
+      "words": ["DOKTOR", "ÖĞRETMEN", "MÜHENDİS", "AVUKAT", "PİLOT", "AŞÇI", "BERBER", "TERZİ", "RESSAM", "MİMAR", "ECZACI", "HEMŞİRE", "GAZETECİ", "DİŞÇİ", "KAPTAN", "YAZILIMCI", "VETERİNER"]
+    },
+    {
+      "name": "Sporlar",
+      "words": ["FUTBOL", "BASKETBOL", "VOLEYBOL", "TENİS", "YÜZME", "BOKS", "GÜREŞ", "KAYAK", "BİSİKLET", "OKÇULUK", "ATLETİZM", "ESKRİM", "HENTBOL", "KÜREK", "DALGIÇLIK", "SATRANÇ"]
+    },
+    {
+      "name": "Yiyecekler",
+      "words": ["PİZZA", "MAKARNA", "KEBAP", "LAHMACUN", "PİDE", "SALATA", "ÇORBA", "BÖREK", "SİMİT", "MANTI", "DÖNER", "KÖFTE", "BAKLAVA", "KÜNEFE", "MENEMEN", "GÖZLEME", "POĞAÇA"]
+    },
+    {
+      "name": "Müzik Aletleri",
+      "words": ["GİTAR", "PİYANO", "KEMAN", "BAĞLAMA", "DAVUL", "FLÜT", "KLARNET", "SAKSAFON", "DARBUKA", "KEMENÇE", "KANUN", "TROMPET", "BATERİ", "AKORDEON", "MIZIKA", "ARP"]
+    },
+    {
+      "name": "Uzay & Bilim",
+      "words": ["GÜNEŞ", "DÜNYA", "MARS", "JÜPİTER", "SATÜRN", "VENÜS", "MERKÜR", "GALAKSİ", "YILDIZ", "KUYRUKLU", "ROKET", "TELESKOP", "ASTRONOT", "YÖRÜNGE", "UYDU", "METEOR", "NEBULA"]
+    },
+    {
+      "name": "Doğa & Hava",
+      "words": ["YAĞMUR", "GÖKKUŞAĞI", "FIRTINA", "ŞİMŞEK", "BULUT", "RÜZGAR", "ORMAN", "DENİZ", "OKYANUS", "ŞELALE", "VOLKAN", "BUZUL", "VADİ", "YAYLA", "KANYON", "DEPREM", "MEVSİM"]
+    },
+    {
+      "name": "Ev Eşyaları",
+      "words": ["KOLTUK", "MASA", "SANDALYE", "DOLAP", "PERDE", "HALI", "LAMBA", "AYNA", "YASTIK", "YORGAN", "ÇAYDANLIK", "TENCERE", "BARDAK", "TABAK", "SÜPÜRGE", "BUZDOLABI", "KANEPE"]
+    },
+    {
+      "name": "Taşıtlar",
+      "words": ["OTOMOBİL", "OTOBÜS", "METROBÜS", "TRAMVAY", "METRO", "TREN", "UÇAK", "HELİKOPTER", "VAPUR", "FERİBOT", "KAMYON", "TRAKTÖR", "MOTOSİKLET", "KAYIK", "TELEFERİK", "YAT"]
+    },
+    {
+      "name": "Teknoloji",
+      "words": ["BİLGİSAYAR", "TELEFON", "TABLET", "KLAVYE", "MONİTÖR", "YAZICI", "İNTERNET", "SUNUCU", "ALGORİTMA", "ROBOT", "DRONE", "KULAKLIK", "KAMERA", "BATARYA", "İŞLEMCİ", "SENSÖR"]
+    },
+    {
+      "name": "Duygular",
+      "words": ["MUTLULUK", "HEYECAN", "SEVİNÇ", "MERAK", "UMUT", "ŞAŞKINLIK", "GURUR", "HUZUR", "CESARET", "ÖZLEM", "SEVGİ", "NEŞE", "ENDİŞE", "SABIR", "COŞKU", "HAYRANLIK"]
+    }
+  ]
+}

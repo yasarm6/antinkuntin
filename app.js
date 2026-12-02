@@ -73,15 +73,16 @@ const GAMES_DATA = [
     url: 'games/memleket-carki/index.html'
   },
   {
-    id: 'derinlik',
-    title: 'İstanbul\'un Altına İn',
-    tag: 'İnteraktif Skrol',
-    category: 'simulation',
-    emoji: '⛏️',
-    color: '#3b82f6',
-    iconBg: '#dbeafe',
-    desc: 'Aşağı kaydırdıkça Marmaray\'ın, Bizans sarnıçlarının ve derin metro tünellerinin gizemlerine in.',
-    url: 'games/derinlik/index.html'
+    id: 'wordify',
+    title: 'Wordify — Konulu Kelime Oyunu',
+    tag: 'Kelime & Zeka',
+    category: 'games',
+    emoji: '🔤',
+    isNew: true,
+    color: '#6366f1',
+    iconBg: '#e0e7ff',
+    desc: 'Rastgele seçilen konuya ait gizli Türkçe kelimeyi 6 denemede bul, puanları topla ve liderliğe oyna!',
+    url: 'wordify.html'
   }
 ];
 
